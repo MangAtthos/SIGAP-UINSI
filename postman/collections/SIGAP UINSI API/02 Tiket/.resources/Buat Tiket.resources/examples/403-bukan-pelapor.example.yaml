@@ -1,0 +1,19 @@
+$kind: http-example
+name: '403 - Bukan pelapor'
+order: 2000
+request:
+  url: '{{base_url}}/tickets'
+  method: POST
+response:
+  statusCode: 403
+  statusText: Forbidden
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "This action is unauthorized."
+      }

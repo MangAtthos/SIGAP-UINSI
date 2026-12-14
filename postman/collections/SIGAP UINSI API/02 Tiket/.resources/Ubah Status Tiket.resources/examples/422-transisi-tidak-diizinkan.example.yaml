@@ -1,0 +1,31 @@
+$kind: http-example
+name: '422 - Transisi tidak diizinkan'
+order: 3000
+request:
+  url: '{{base_url}}/tickets/3/status'
+  method: PATCH
+  body:
+    type: json
+    content: |-
+      {
+        "new_status": "RESOLVED",
+        "version": 1
+      }
+response:
+  statusCode: 422
+  statusText: Unprocessable Content
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "Transisi status dari OPEN ke RESOLVED tidak diizinkan.",
+        "errors": {
+          "new_status": [
+            "Transisi status dari OPEN ke RESOLVED tidak diizinkan."
+          ]
+        }
+      }

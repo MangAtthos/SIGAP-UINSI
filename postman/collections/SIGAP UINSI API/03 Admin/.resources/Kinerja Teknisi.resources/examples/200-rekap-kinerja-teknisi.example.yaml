@@ -1,0 +1,90 @@
+$kind: http-example
+name: '200 - Rekap kinerja teknisi'
+order: 1000
+request:
+  url: '{{base_url}}/admin/technicians/performance'
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Rekap kinerja teknisi berhasil diambil.",
+        "data": [
+          {
+            "technician": {
+              "id": 3,
+              "name": "Budi Santoso (Teknisi A)",
+              "email": "teknisi.a@sigap.uinsi.ac.id",
+              "role": "TEKNISI",
+              "created_at": "2026-12-01T08:00:00+08:00"
+            },
+            "total_handled": 2,
+            "in_progress": 1,
+            "resolved": 1,
+            "sla_met": 1,
+            "resolved_tickets": [
+              {
+                "id": 4,
+                "title": "Proyektor ruang seminar tidak menyala",
+                "status": "RESOLVED",
+                "category": "GEDUNG",
+                "priority": "HIGH",
+                "version": 3,
+                "sla_deadline": "2026-12-13T20:00:00+08:00",
+                "is_sla_overdue": false,
+                "created_at": "2026-12-13T08:00:00+08:00",
+                "updated_at": "2026-12-13T17:20:00+08:00",
+                "reporter": {
+                  "id": 2,
+                  "name": "Ahmad Fauzi",
+                  "email": "pelapor@sigap.uinsi.ac.id",
+                  "role": "PELAPOR",
+                  "created_at": "2026-12-01T08:00:00+08:00"
+                },
+                "technician": {
+                  "id": 3,
+                  "name": "Budi Santoso (Teknisi A)",
+                  "email": "teknisi.a@sigap.uinsi.ac.id",
+                  "role": "TEKNISI",
+                  "created_at": "2026-12-01T08:00:00+08:00"
+                }
+              }
+            ],
+            "all_tickets": [
+              {
+                "id": 6,
+                "title": "WiFi perpustakaan sering terputus",
+                "status": "IN_PROGRESS",
+                "category": "IT",
+                "priority": "MEDIUM",
+                "version": 2,
+                "sla_deadline": "2026-12-15T09:30:00+08:00",
+                "is_sla_overdue": false,
+                "created_at": "2026-12-14T09:30:00+08:00",
+                "updated_at": "2026-12-14T11:05:00+08:00",
+                "reporter": {
+                  "id": 2,
+                  "name": "Ahmad Fauzi",
+                  "email": "pelapor@sigap.uinsi.ac.id",
+                  "role": "PELAPOR",
+                  "created_at": "2026-12-01T08:00:00+08:00"
+                },
+                "technician": {
+                  "id": 3,
+                  "name": "Budi Santoso (Teknisi A)",
+                  "email": "teknisi.a@sigap.uinsi.ac.id",
+                  "role": "TEKNISI",
+                  "created_at": "2026-12-01T08:00:00+08:00"
+                }
+              }
+            ]
+          }
+        ]
+      }

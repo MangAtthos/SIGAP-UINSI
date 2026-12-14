@@ -1,0 +1,43 @@
+$kind: http-request
+name: 'Buat Akun Teknisi'
+order: 5000
+method: POST
+url: '{{base_url}}/admin/technicians'
+description: |-
+  Membuat akun teknisi baru. Role otomatis `TEKNISI`; endpoint ini tidak bisa
+  membuat akun pelapor atau admin.
+
+  ### Body (`application/json`)
+  | Field | Tipe | Wajib | Aturan |
+  | --- | --- | --- | --- |
+  | `name` | string | ya | maks. 100 karakter |
+  | `email` | string | ya | format email, maks. 150, unik |
+  | `password` | string | ya | min. 8 karakter |
+
+  ### Respons
+  - `201` — `data` berisi user teknisi baru (tanpa token; teknisi login sendiri).
+  - `401` — belum login.
+  - `403` — token bukan `ADMIN`.
+  - `422` — email duplikat atau field tidak valid.
+
+  Body contoh memakai `{{$randomEmail}}` agar request bisa dijalankan berulang;
+  ganti dengan email teknisi yang sebenarnya saat pemakaian nyata.
+headers:
+  - key: Accept
+    value: application/json
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Dewi Lestari",
+      "email": "{{$randomEmail}}",
+      "password": "password123"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status 201 Created', () => pm.response.to.have.status(201));
+    language: text/javascript
+examples: './.resources/Buat Akun Teknisi.resources/examples/'

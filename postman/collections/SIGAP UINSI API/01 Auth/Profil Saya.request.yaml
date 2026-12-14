@@ -1,0 +1,26 @@
+$kind: http-request
+name: 'Profil Saya'
+order: 3000
+method: GET
+url: '{{base_url}}/user'
+description: |-
+  Mengembalikan profil pemilik token beserta role-nya. Dipakai untuk memastikan
+  token masih valid dan mengetahui hak akses yang aktif.
+
+  ### Respons
+  - `200` — `data` berisi `id`, `name`, `email`, `role`, `created_at`.
+  - `401` — token tidak ada, sudah di-logout, atau tidak valid.
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status 200 OK', () => pm.response.to.have.status(200));
+
+      const body = pm.response.json();
+      if (body?.data?.role) {
+        pm.collectionVariables.set('role', body.data.role);
+      }
+    language: text/javascript
+examples: './.resources/Profil Saya.resources/examples/'

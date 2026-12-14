@@ -1,0 +1,8 @@
+$kind: collection
+name: '01 Auth'
+order: 1000
+description: |-
+  Registrasi, login, profil, dan logout.
+
+  `POST /register` dan `POST /login` bersifat publik. Sisanya memerlukan header
+  `Authorization: Bearer <token>`.

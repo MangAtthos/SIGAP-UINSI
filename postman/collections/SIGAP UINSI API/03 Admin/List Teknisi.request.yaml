@@ -1,0 +1,39 @@
+$kind: http-request
+name: 'List Teknisi'
+order: 3000
+method: GET
+url: '{{base_url}}/admin/technicians'
+description: |-
+  Daftar akun ber-role `TEKNISI` beserta beban kerjanya, diurutkan berdasarkan
+  nama.
+
+  ### Isi setiap item `data`
+  | Field | Keterangan |
+  | --- | --- |
+  | `technician` | objek user (`id`, `name`, `email`, `role`, `created_at`) |
+  | `total_handled` | total tiket yang pernah ditangani |
+  | `resolved_count` | tiket yang sudah `RESOLVED` |
+  | `in_progress_count` | tiket yang sedang `IN_PROGRESS` |
+
+  Gunakan `technician.id` sebagai `{{technician_id}}` saat admin menugaskan
+  tiket (`PATCH /tickets/{id}/status`).
+
+  ### Respons
+  - `200` — array item beban kerja.
+  - `401`, `403` (bukan admin).
+
+  Script menyimpan teknisi pertama ke `{{technician_id}}`.
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status 200 OK', () => pm.response.to.have.status(200));
+
+      const first = pm.response.json()?.data?.[0]?.technician;
+      if (first?.id) {
+        pm.collectionVariables.set('technician_id', String(first.id));
+      }
+    language: text/javascript
+examples: './.resources/List Teknisi.resources/examples/'

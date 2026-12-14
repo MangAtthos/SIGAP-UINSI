@@ -1,0 +1,40 @@
+$kind: http-request
+name: 'Tambah Komentar'
+order: 5000
+method: POST
+url: '{{base_url}}/tickets/{{ticket_id}}/comments'
+description: |-
+  Menambahkan komentar/percakapan pada tiket. Semua role yang berhak melihat
+  tiket boleh berkomentar (pelapor pemilik tiket, teknisi, admin).
+
+  ### Body (`application/json`)
+  | Field | Tipe | Wajib | Aturan |
+  | --- | --- | --- | --- |
+  | `message` | string | ya | maks. 2000 karakter |
+
+  ### Respons
+  - `201` — komentar baru beserta `user` penulis.
+  - `401` — belum login.
+  - `403` — tiket tidak terlihat oleh pemanggil.
+  - `404` — tiket tidak ada.
+  - `422` — `message` kosong/terlalu panjang.
+pathVariables:
+  - key: ticket_id
+    value: '{{ticket_id}}'
+headers:
+  - key: Accept
+    value: application/json
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "message": "Petugas sudah mengecek, penggantian kabel dijadwalkan besok pagi."
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status 201 Created', () => pm.response.to.have.status(201));
+    language: text/javascript
+examples: './.resources/Tambah Komentar.resources/examples/'

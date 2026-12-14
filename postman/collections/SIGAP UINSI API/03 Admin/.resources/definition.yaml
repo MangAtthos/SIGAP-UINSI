@@ -1,0 +1,9 @@
+$kind: collection
+name: '03 Admin'
+order: 3000
+description: |-
+  Endpoint khusus role `ADMIN`: ringkasan KPI, audit trail global, monitoring
+  beban kerja teknisi, dan pembuatan akun teknisi.
+
+  Semua request di folder ini membutuhkan token user dengan role `ADMIN`
+  (selain itu server membalas `403`).

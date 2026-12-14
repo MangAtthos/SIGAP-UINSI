@@ -1,0 +1,31 @@
+$kind: http-example
+name: '422 - Kredensial salah'
+order: 2000
+request:
+  url: '{{base_url}}/login'
+  method: POST
+  body:
+    type: json
+    content: |-
+      {
+        "email": "pelapor@sigap.uinsi.ac.id",
+        "password": "salah"
+      }
+response:
+  statusCode: 422
+  statusText: Unprocessable Content
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "Email atau password salah.",
+        "errors": {
+          "email": [
+            "Email atau password salah."
+          ]
+        }
+      }

@@ -1,0 +1,22 @@
+name: Local
+values:
+  - key: base_url
+    value: 'http://127.0.0.1:8000/api'
+    enabled: true
+    type: default
+    description: 'Base URL API lokal (php artisan serve).'
+  - key: token
+    value: ''
+    enabled: true
+    type: secret
+    description: 'Terisi otomatis oleh request Login (Sanctum Bearer token).'
+  - key: login_email
+    value: 'pelapor@sigap.uinsi.ac.id'
+    enabled: true
+    type: default
+    description: 'Akun seed: pelapor@sigap.uinsi.ac.id, teknisi.a@sigap.uinsi.ac.id, teknisi.b@sigap.uinsi.ac.id, admin@sigap.uinsi.ac.id.'
+  - key: login_password
+    value: 'password'
+    enabled: true
+    type: default
+    description: 'Password akun seed lokal (DatabaseSeeder).'

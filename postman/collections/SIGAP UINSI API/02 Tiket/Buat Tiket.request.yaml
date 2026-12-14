@@ -1,0 +1,71 @@
+$kind: http-request
+name: 'Buat Tiket'
+order: 2000
+method: POST
+url: '{{base_url}}/tickets'
+description: |-
+  Membuat tiket aduan baru. **Hanya role `PELAPOR`.** Status awal selalu
+  `OPEN`, `version` = `1`, dan `sla_deadline` dihitung otomatis dari prioritas.
+
+  Body dikirim sebagai `multipart/form-data` karena mendukung bukti foto.
+
+  ### Field
+  | Field | Tipe | Wajib | Aturan |
+  | --- | --- | --- | --- |
+  | `title` | text | ya | maks. 150 karakter |
+  | `description` | text | ya | maks. 5000 karakter |
+  | `location` | text | ya | maks. 100 karakter (contoh: `Gedung B - Ruang B-203`) |
+  | `category` | text | ya | `GEDUNG` atau `IT` |
+  | `priority` | text | ya | `LOW`, `MEDIUM`, `HIGH`, `URGENT` |
+  | `attachment` | file | tidak | gambar `jpg`/`jpeg`/`png`, maks. 2 MB |
+
+  ### Efek samping
+  - Menulis audit trail awal: `old_status: null` → `new_status: OPEN`.
+  - `sla_deadline` = waktu buat + jam SLA prioritas
+    (`URGENT` 4 jam, `HIGH` 12 jam, `MEDIUM` 24 jam, `LOW` 48 jam).
+  - Foto disimpan di disk `public` dan dikembalikan sebagai `attachment_url`.
+
+  ### Respons
+  - `201` — `data` berisi tiket baru beserta `reporter`.
+  - `401` — belum login.
+  - `403` — token bukan `PELAPOR`.
+  - `422` — validasi gagal (contoh: kategori/prioritas tidak dikenal).
+
+  Script menyimpan tiket baru ke `{{ticket_id}}` dan `{{ticket_version}}`.
+headers:
+  - key: Accept
+    value: application/json
+body:
+  type: formdata
+  content:
+    - key: title
+      type: text
+      value: 'AC ruang kelas Gedung B tidak dingin'
+    - key: description
+      type: text
+      value: 'AC di ruang B-203 hanya mengeluarkan angin, tidak dingin. Mengganggu perkuliahan.'
+    - key: location
+      type: text
+      value: 'Gedung B - Ruang B-203'
+    - key: category
+      type: text
+      value: 'GEDUNG'
+    - key: priority
+      type: text
+      value: 'HIGH'
+    - key: attachment
+      type: file
+      src: []
+      description: 'Opsional: bukti foto (jpg/jpeg/png, maks. 2 MB).'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status 201 Created', () => pm.response.to.have.status(201));
+
+      const created = pm.response.json()?.data;
+      if (created?.id) {
+        pm.collectionVariables.set('ticket_id', String(created.id));
+        pm.collectionVariables.set('ticket_version', String(created.version));
+      }
+    language: text/javascript
+examples: './.resources/Buat Tiket.resources/examples/'

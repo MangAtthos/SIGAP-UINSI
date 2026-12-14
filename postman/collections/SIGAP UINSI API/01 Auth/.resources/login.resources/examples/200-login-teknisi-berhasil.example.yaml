@@ -1,0 +1,37 @@
+$kind: http-example
+name: '200 - Login teknisi berhasil'
+order: 1000
+request:
+  url: '{{base_url}}/login'
+  method: POST
+  body:
+    type: json
+    content: |-
+      {
+        "email": "teknisi.a@sigap.uinsi.ac.id",
+        "password": "password"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Login berhasil.",
+        "data": {
+          "user": {
+            "id": 3,
+            "name": "Budi Santoso (Teknisi A)",
+            "email": "teknisi.a@sigap.uinsi.ac.id",
+            "role": "TEKNISI",
+            "created_at": "2026-12-01T08:00:00+08:00"
+          },
+          "role": "TEKNISI",
+          "token": "5|dGtuc2lnYXB1aW5zaWV4YW1wbGU5ODc2NTQzMjEw"
+        }
+      }

@@ -1,0 +1,8 @@
+cloudResources:
+  collections:
+    ../postman/collections/SIGAP UINSI API: 54938781-cbe5381b-5829-4d86-b53d-77790f7f07fa
+  environments:
+    ../postman/environments/Local.environment.yaml: 54938781-84e5735f-e38b-4bff-86ce-6c877e897d7f
+workspace:
+  id: 213303ff-ea0b-460e-b920-1716f9147a1a
+  name: SIGAP UINSI API

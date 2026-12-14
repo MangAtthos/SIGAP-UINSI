@@ -1,0 +1,32 @@
+$kind: http-example
+name: '422 - Email sudah terdaftar'
+order: 2000
+request:
+  url: '{{base_url}}/register'
+  method: POST
+  body:
+    type: json
+    content: |-
+      {
+        "name": "Ahmad Fauzi",
+        "email": "pelapor@sigap.uinsi.ac.id",
+        "password": "password123"
+      }
+response:
+  statusCode: 422
+  statusText: Unprocessable Content
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "The email has already been taken.",
+        "errors": {
+          "email": [
+            "The email has already been taken."
+          ]
+        }
+      }

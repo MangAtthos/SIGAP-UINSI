@@ -1,0 +1,38 @@
+$kind: http-example
+name: '201 - Komentar dibuat'
+order: 1000
+request:
+  url: '{{base_url}}/tickets/6/comments'
+  method: POST
+  body:
+    type: json
+    content: |-
+      {
+        "message": "Saya sedang mengecek access point di lantai 2, mohon ditunggu."
+      }
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Komentar berhasil dikirim.",
+        "data": {
+          "id": 9,
+          "ticket_id": 6,
+          "message": "Saya sedang mengecek access point di lantai 2, mohon ditunggu.",
+          "created_at": "2026-12-14T11:15:00+08:00",
+          "user": {
+            "id": 3,
+            "name": "Budi Santoso (Teknisi A)",
+            "email": "teknisi.a@sigap.uinsi.ac.id",
+            "role": "TEKNISI",
+            "created_at": "2026-12-01T08:00:00+08:00"
+          }
+        }
+      }

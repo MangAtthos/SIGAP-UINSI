@@ -1,0 +1,54 @@
+$kind: http-request
+name: 'Login'
+order: 2000
+method: POST
+url: '{{base_url}}/login'
+description: |-
+  Menukar kredensial dengan Sanctum Bearer token. Endpoint publik.
+
+  ### Body (`application/json`)
+  | Field | Tipe | Wajib | Aturan |
+  | --- | --- | --- | --- |
+  | `email` | string | ya | format email |
+  | `password` | string | ya | — |
+
+  ### Respons
+  - `200` — `data.user`, `data.role`, `data.token`. Script menyimpan `token`
+    dan `role` ke collection variable, sehingga request terproteksi lain
+    langsung memakai token ini.
+  - `422` — email/password salah (`errors.email`).
+
+  Gunakan environment `Local` untuk akun seed:
+  `pelapor@…`, `teknisi.a@…`, `teknisi.b@…`, `admin@sigap.uinsi.ac.id`
+  (password `password`).
+auth:
+  type: noauth
+headers:
+  - key: Accept
+    value: application/json
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{login_email}}",
+      "password": "{{login_password}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status 200 OK', () => pm.response.to.have.status(200));
+
+      const body = pm.response.json();
+      if (body?.data?.token) {
+        pm.collectionVariables.set('token', body.data.token);
+        pm.collectionVariables.set('role', body.data.role ?? body.data.user?.role ?? '');
+
+        // Environment menang atas collection variable, jadi simpan juga di sana.
+        if (pm.environment.name) {
+          pm.environment.set('token', body.data.token);
+        }
+      }
+    language: text/javascript
+examples: './.resources/login.resources/examples/'

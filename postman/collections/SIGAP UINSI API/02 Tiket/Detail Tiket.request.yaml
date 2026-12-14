@@ -1,0 +1,44 @@
+$kind: http-request
+name: 'Detail Tiket'
+order: 3000
+method: GET
+url: '{{base_url}}/tickets/{{ticket_id}}'
+description: |-
+  Detail satu tiket, termasuk seluruh **audit trail** (`logs`) dan
+  **komentar** (`comments`) terurut kronologis.
+
+  ### Path parameter
+  | Parameter | Keterangan |
+  | --- | --- |
+  | `ticket_id` | ID tiket (terisi otomatis oleh List/Buat Tiket) |
+
+  ### Hak akses
+  - Pelapor hanya boleh membuka tiketnya sendiri.
+  - Teknisi dan admin boleh membuka tiket mana pun.
+
+  ### Respons
+  - `200` — `TicketResource` lengkap: `reporter`, `technician`, `logs`,
+    `comments`.
+  - `401` — belum login.
+  - `403` — pelapor membuka tiket milik orang lain.
+  - `404` — tiket tidak ada.
+
+  Script memperbarui `{{ticket_version}}` dari `data.version` agar request
+  Ubah Status tidak memicu `409`.
+pathVariables:
+  - key: ticket_id
+    value: '{{ticket_id}}'
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status 200 OK', () => pm.response.to.have.status(200));
+
+      const ticket = pm.response.json()?.data;
+      if (ticket?.version) {
+        pm.collectionVariables.set('ticket_version', String(ticket.version));
+      }
+    language: text/javascript
+examples: './.resources/Detail Tiket.resources/examples/'

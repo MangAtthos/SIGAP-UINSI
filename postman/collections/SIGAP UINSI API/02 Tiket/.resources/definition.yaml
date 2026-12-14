@@ -1,0 +1,12 @@
+$kind: collection
+name: '02 Tiket'
+order: 2000
+description: |-
+  Alur kerja tiket aduan: daftar, buat, detail, ubah status, dan komentar.
+
+  Visibilitas mengikuti role token:
+
+  - `PELAPOR` hanya melihat tiket miliknya.
+  - `TEKNISI` melihat semua tiket `OPEN`/`IN_PROGRESS` dan tiket `RESOLVED`
+    yang ia tangani.
+  - `ADMIN` melihat semua tiket.

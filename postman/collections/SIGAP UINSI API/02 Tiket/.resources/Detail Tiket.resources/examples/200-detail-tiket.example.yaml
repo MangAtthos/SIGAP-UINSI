@@ -1,0 +1,111 @@
+$kind: http-example
+name: '200 - Detail tiket dengan audit trail'
+order: 1000
+request:
+  url: '{{base_url}}/tickets/4'
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Detail tiket berhasil diambil.",
+        "data": {
+          "id": 4,
+          "title": "Proyektor ruang seminar tidak menyala",
+          "description": "Proyektor di ruang seminar tidak menyala saat digunakan untuk rapat.",
+          "location": "Gedung A - Ruang Seminar",
+          "category": "GEDUNG",
+          "priority": "HIGH",
+          "status": "RESOLVED",
+          "attachment_path": null,
+          "attachment_url": null,
+          "sla_deadline": "2026-12-13T20:00:00+08:00",
+          "is_sla_overdue": false,
+          "version": 3,
+          "created_at": "2026-12-13T08:00:00+08:00",
+          "updated_at": "2026-12-13T17:20:00+08:00",
+          "reporter": {
+            "id": 2,
+            "name": "Ahmad Fauzi",
+            "email": "pelapor@sigap.uinsi.ac.id",
+            "role": "PELAPOR",
+            "created_at": "2026-12-01T08:00:00+08:00"
+          },
+          "technician": {
+            "id": 3,
+            "name": "Budi Santoso (Teknisi A)",
+            "email": "teknisi.a@sigap.uinsi.ac.id",
+            "role": "TEKNISI",
+            "created_at": "2026-12-01T08:00:00+08:00"
+          },
+          "logs": [
+            {
+              "id": 10,
+              "ticket_id": 4,
+              "old_status": null,
+              "new_status": "OPEN",
+              "note": "Laporan dibuat oleh pelapor.",
+              "created_at": "2026-12-13T08:00:00+08:00",
+              "actor": {
+                "id": 2,
+                "name": "Ahmad Fauzi",
+                "email": "pelapor@sigap.uinsi.ac.id",
+                "role": "PELAPOR",
+                "created_at": "2026-12-01T08:00:00+08:00"
+              }
+            },
+            {
+              "id": 11,
+              "ticket_id": 4,
+              "old_status": "OPEN",
+              "new_status": "IN_PROGRESS",
+              "note": "Tiket diklaim oleh Teknisi A.",
+              "created_at": "2026-12-13T09:10:00+08:00",
+              "actor": {
+                "id": 3,
+                "name": "Budi Santoso (Teknisi A)",
+                "email": "teknisi.a@sigap.uinsi.ac.id",
+                "role": "TEKNISI",
+                "created_at": "2026-12-01T08:00:00+08:00"
+              }
+            },
+            {
+              "id": 12,
+              "ticket_id": 4,
+              "old_status": "IN_PROGRESS",
+              "new_status": "RESOLVED",
+              "note": "Kabel proyektor diganti, proyektor berfungsi normal.",
+              "created_at": "2026-12-13T17:20:00+08:00",
+              "actor": {
+                "id": 3,
+                "name": "Budi Santoso (Teknisi A)",
+                "email": "teknisi.a@sigap.uinsi.ac.id",
+                "role": "TEKNISI",
+                "created_at": "2026-12-01T08:00:00+08:00"
+              }
+            }
+          ],
+          "comments": [
+            {
+              "id": 5,
+              "ticket_id": 4,
+              "message": "Kabel HDMI sudah dipesan, diperkirakan selesai hari ini.",
+              "created_at": "2026-12-13T10:00:00+08:00",
+              "user": {
+                "id": 3,
+                "name": "Budi Santoso (Teknisi A)",
+                "email": "teknisi.a@sigap.uinsi.ac.id",
+                "role": "TEKNISI",
+                "created_at": "2026-12-01T08:00:00+08:00"
+              }
+            }
+          ]
+        }
+      }

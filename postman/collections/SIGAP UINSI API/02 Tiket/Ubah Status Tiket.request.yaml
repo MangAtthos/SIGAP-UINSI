@@ -1,0 +1,64 @@
+$kind: http-request
+name: 'Ubah Status Tiket'
+order: 4000
+method: PATCH
+url: '{{base_url}}/tickets/{{ticket_id}}/status'
+description: |-
+  Klaim tiket (`IN_PROGRESS`) atau selesaikan tiket (`RESOLVED`).
+  **Hanya role `TEKNISI` atau `ADMIN`.**
+
+  ### Body (`application/json`)
+  | Field | Tipe | Wajib | Aturan |
+  | --- | --- | --- | --- |
+  | `new_status` | string | ya | `IN_PROGRESS` atau `RESOLVED` (bukan `OPEN`) |
+  | `version` | integer | ya | `version` tiket yang terakhir dibaca (min. 1) |
+  | `note` | string | tidak | maks. 1000 karakter, dicatat di audit trail |
+  | `technician_id` | integer | kondisional | **wajib** bila `ADMIN` mengubah ke `IN_PROGRESS`; harus user ber-role `TEKNISI` |
+
+  ### Aturan transisi
+  `OPEN → IN_PROGRESS → RESOLVED` saja. Lompat atau mundur ditolak `422`.
+
+  ### Perilaku penugasan
+  - Teknisi yang mengklaim otomatis menjadi `technician_id` tiket.
+  - Admin wajib menyebut `technician_id` saat menugaskan.
+  - Teknisi tidak boleh menyelesaikan tiket yang dipegang teknisi lain (`403`).
+
+  ### Efek samping
+  - `version` bertambah 1.
+  - Satu baris audit trail ditulis; `note` kosong memakai catatan default
+    (mis. `Tiket diklaim oleh <nama>.`).
+
+  ### Respons
+  - `200` — tiket terbaru beserta `logs` dan `comments`.
+  - `403` — role salah atau tiket dipegang teknisi lain.
+  - `409` — `version` sudah usang; pakai `data.current_version`.
+  - `422` — transisi tidak diizinkan / `technician_id` tidak valid.
+
+  Script memperbarui `{{ticket_version}}` setelah status berubah.
+pathVariables:
+  - key: ticket_id
+    value: '{{ticket_id}}'
+headers:
+  - key: Accept
+    value: application/json
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "new_status": "RESOLVED",
+      "version": {{ticket_version}},
+      "note": "Kabel proyektor diganti, proyektor berfungsi normal."
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status 200 OK', () => pm.response.to.have.status(200));
+
+      const ticket = pm.response.json()?.data;
+      if (ticket?.version) {
+        pm.collectionVariables.set('ticket_version', String(ticket.version));
+      }
+    language: text/javascript
+examples: './.resources/Ubah Status Tiket.resources/examples/'

@@ -1,0 +1,37 @@
+$kind: http-example
+name: '201 - Registrasi berhasil'
+order: 1000
+request:
+  url: '{{base_url}}/register'
+  method: POST
+  body:
+    type: json
+    content: |-
+      {
+        "name": "Ahmad Fauzi",
+        "email": "ahmad.fauzi@example.com",
+        "password": "password123"
+      }
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Registrasi berhasil. Silakan gunakan token untuk mengakses API.",
+        "data": {
+          "user": {
+            "id": 7,
+            "name": "Ahmad Fauzi",
+            "email": "ahmad.fauzi@example.com",
+            "role": "PELAPOR",
+            "created_at": "2026-12-14T09:15:00+08:00"
+          },
+          "token": "8|Q2xIYk9qRjF1b3N0dG9rZW5leGFtcGxlMTIzNDU2Nzg5MA=="
+        }
+      }

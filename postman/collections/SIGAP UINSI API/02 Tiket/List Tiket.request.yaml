@@ -1,0 +1,74 @@
+$kind: http-request
+name: 'List Tiket'
+order: 1000
+method: GET
+url: '{{base_url}}/tickets'
+description: |-
+  Mengembalikan seluruh tiket yang terlihat oleh pemilik token, terbaru lebih
+  dulu (`created_at DESC, id DESC`). **Tanpa paginasi.**
+
+  ### Query parameter (opsional)
+  | Parameter | Nilai | Keterangan |
+  | --- | --- | --- |
+  | `status` | `OPEN`, `IN_PROGRESS`, `RESOLVED` | filter status |
+  | `category` | `GEDUNG`, `IT` | filter kategori |
+  | `priority` | `LOW`, `MEDIUM`, `HIGH`, `URGENT` | filter prioritas |
+  | `sla_overdue` | `true` / `false` | hanya tiket yang lewat SLA (belum `RESOLVED`) |
+  | `technician_id` | integer | filter teknisi penanggung jawab |
+  | `reporter_id` | integer | filter pelapor |
+
+  Parameter contoh di bawah dinonaktifkan; aktifkan yang dibutuhkan.
+
+  ### Cakupan per role
+  - `PELAPOR` — hanya tiket dengan `reporter_id` miliknya.
+  - `TEKNISI` — semua `OPEN` + `IN_PROGRESS` + `RESOLVED` yang ia tangani.
+  - `ADMIN` — semua tiket.
+
+  ### Respons
+  - `200` — `data` array `TicketResource` dengan relasi `reporter` dan
+    `technician`. `logs`/`comments` tidak dimuat pada endpoint ini.
+  - `401`, `422` (nilai filter tidak dikenal).
+
+  Script menyimpan tiket pertama ke `{{ticket_id}}` dan `{{ticket_version}}`
+  agar request Detail/Ubah Status/Komentar bisa langsung dijalankan.
+headers:
+  - key: Accept
+    value: application/json
+queryParams:
+  - key: status
+    value: OPEN
+    description: 'OPEN | IN_PROGRESS | RESOLVED'
+    disabled: true
+  - key: category
+    value: IT
+    description: 'GEDUNG | IT'
+    disabled: true
+  - key: priority
+    value: URGENT
+    description: 'LOW | MEDIUM | HIGH | URGENT'
+    disabled: true
+  - key: sla_overdue
+    value: 'true'
+    description: 'true untuk hanya tiket yang melewati SLA'
+    disabled: true
+  - key: technician_id
+    value: '{{technician_id}}'
+    description: 'ID teknisi'
+    disabled: true
+  - key: reporter_id
+    value: ''
+    description: 'ID pelapor'
+    disabled: true
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status 200 OK', () => pm.response.to.have.status(200));
+      pm.test('data berupa array', () => pm.expect(pm.response.json().data).to.be.an('array'));
+
+      const first = pm.response.json()?.data?.[0];
+      if (first?.id) {
+        pm.collectionVariables.set('ticket_id', String(first.id));
+        pm.collectionVariables.set('ticket_version', String(first.version));
+      }
+    language: text/javascript
+examples: './.resources/List Tiket.resources/examples/'

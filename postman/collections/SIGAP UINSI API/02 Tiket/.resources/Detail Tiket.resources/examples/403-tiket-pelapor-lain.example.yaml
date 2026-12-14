@@ -1,0 +1,19 @@
+$kind: http-example
+name: '403 - Tiket milik pelapor lain'
+order: 2000
+request:
+  url: '{{base_url}}/tickets/4'
+  method: GET
+response:
+  statusCode: 403
+  statusText: Forbidden
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "Anda tidak berhak mengakses tiket ini."
+      }

@@ -1,0 +1,26 @@
+$kind: http-example
+name: '200 - Profil pelapor'
+order: 1000
+request:
+  url: '{{base_url}}/user'
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Profil pengguna berhasil diambil.",
+        "data": {
+          "id": 2,
+          "name": "Ahmad Fauzi",
+          "email": "pelapor@sigap.uinsi.ac.id",
+          "role": "PELAPOR",
+          "created_at": "2026-12-01T08:00:00+08:00"
+        }
+      }

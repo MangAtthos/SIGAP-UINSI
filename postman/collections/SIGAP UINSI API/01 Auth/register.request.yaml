@@ -1,0 +1,55 @@
+$kind: http-request
+name: 'Register Pelapor'
+order: 1000
+method: POST
+url: '{{base_url}}/register'
+description: |-
+  Mendaftarkan akun pelapor baru. Endpoint publik — role **selalu** `PELAPOR`,
+  nilai `role` pada body diabaikan.
+
+  ### Body (`application/json`)
+  | Field | Tipe | Wajib | Aturan |
+  | --- | --- | --- | --- |
+  | `name` | string | ya | maks. 100 karakter |
+  | `email` | string | ya | format email, maks. 150, unik |
+  | `password` | string | ya | min. 8 karakter |
+
+  ### Respons
+  - `201` — `data.user` + `data.token`. Token langsung bisa dipakai; script
+    request ini menyimpannya ke `{{token}}`.
+  - `422` — email sudah dipakai atau field tidak valid.
+
+  Body contoh memakai `{{$randomEmail}}` (variabel dinamis Postman) agar request
+  bisa dijalankan berulang tanpa bentrok email.
+auth:
+  type: noauth
+headers:
+  - key: Accept
+    value: application/json
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Ahmad Fauzi",
+      "email": "{{$randomEmail}}",
+      "password": "password123"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status 201 Created', () => pm.response.to.have.status(201));
+
+      const body = pm.response.json();
+      if (body?.data?.token) {
+        pm.collectionVariables.set('token', body.data.token);
+        pm.collectionVariables.set('role', body.data.user?.role ?? 'PELAPOR');
+
+        // Environment menang atas collection variable, jadi simpan juga di sana.
+        if (pm.environment.name) {
+          pm.environment.set('token', body.data.token);
+        }
+      }
+    language: text/javascript
+examples: './.resources/register.resources/examples/'

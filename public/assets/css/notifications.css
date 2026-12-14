@@ -1,0 +1,204 @@
+/* ------------------------------------------------------------------ */
+/* Centered notification pop-ups                                      */
+/* ------------------------------------------------------------------ */
+
+.notify-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.notify-layer.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.notify-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(43, 33, 24, 0.32);
+    backdrop-filter: blur(9px);
+}
+
+.notify-card {
+    position: relative;
+    width: min(390px, 100%);
+    overflow: hidden;
+    border: 1px solid rgba(120, 90, 50, 0.14);
+    border-radius: 26px;
+    background: #fbf7f0;
+    padding: 38px 34px 30px;
+    box-shadow: 0 34px 80px -26px rgba(43, 33, 24, 0.5), 0 2px 8px rgba(43, 33, 24, 0.06);
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+    transition: transform 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.22s ease;
+    font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+    text-align: center;
+}
+
+.notify-layer.is-open .notify-card {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+/* Spinning ring with the status icon in the middle. */
+.notify-spinner {
+    position: relative;
+    display: inline-flex;
+    height: 112px;
+    width: 112px;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+}
+
+.notify-ring {
+    position: absolute;
+    inset: 0;
+    border: 3px solid #ece3d5;
+    border-top-color: #17634a;
+    border-radius: 9999px;
+    animation: notify-spin 1s linear infinite;
+}
+
+.notify-icon {
+    position: relative;
+    display: inline-flex;
+    color: #0b5138;
+}
+
+.notify-icon svg {
+    display: block;
+}
+
+.notify-icon:not(.is-done) svg {
+    transform-origin: top center;
+    animation: notify-bell 1s ease-in-out infinite;
+}
+
+.notify-icon.is-done svg {
+    animation: notify-pop 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+
+.notify-card.is-done .notify-ring {
+    animation-play-state: paused;
+}
+
+.notify-card.is-done[data-type="success"] .notify-ring {
+    border-color: #17634a;
+}
+
+.notify-card.is-done[data-type="error"] .notify-ring {
+    border-color: #be123c;
+}
+
+.notify-card.is-done[data-type="info"] .notify-ring {
+    border-color: #0284c7;
+}
+
+.notify-card[data-type="error"] .notify-ring {
+    border-top-color: #be123c;
+}
+
+.notify-card[data-type="error"] .notify-icon {
+    color: #be123c;
+}
+
+.notify-card[data-type="info"] .notify-ring {
+    border-top-color: #0284c7;
+}
+
+.notify-card[data-type="info"] .notify-icon {
+    color: #0284c7;
+}
+
+.notify-title {
+    margin: 26px 0 0;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #2f2a24;
+}
+
+.notify-message {
+    margin: 8px auto 0;
+    max-width: 29ch;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #7c7165;
+}
+
+.notify-track {
+    display: block;
+    height: 6px;
+    margin-top: 26px;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: #ede4d6;
+}
+
+.notify-progress {
+    display: block;
+    height: 100%;
+    width: 100%;
+    border-radius: inherit;
+    background: #17634a;
+    transform-origin: left center;
+    animation: notify-fill linear forwards;
+    animation-duration: var(--notify-duration, 1000ms);
+}
+
+.notify-card[data-type="error"] .notify-progress {
+    background: #be123c;
+}
+
+.notify-card[data-type="info"] .notify-progress {
+    background: #0284c7;
+}
+
+@keyframes notify-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes notify-fill {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+@keyframes notify-pop {
+    0% { transform: scale(0.3); opacity: 0; }
+    60% { transform: scale(1.18); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes notify-bell {
+    0%, 100% { transform: rotate(0); }
+    18% { transform: rotate(9deg); }
+    36% { transform: rotate(-7deg); }
+    54% { transform: rotate(5deg); }
+    72% { transform: rotate(-3deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .notify-card,
+    .notify-layer {
+        transition-duration: 0.01ms;
+    }
+
+    .notify-ring {
+        animation-duration: 3s;
+    }
+
+    .notify-icon:not(.is-done) svg {
+        animation: none;
+    }
+}

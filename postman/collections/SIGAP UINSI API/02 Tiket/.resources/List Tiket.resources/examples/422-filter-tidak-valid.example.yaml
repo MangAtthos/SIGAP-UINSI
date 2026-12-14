@@ -1,0 +1,24 @@
+$kind: http-example
+name: '422 - Nilai filter tidak valid'
+order: 2000
+request:
+  url: '{{base_url}}/tickets?status=DONE'
+  method: GET
+response:
+  statusCode: 422
+  statusText: Unprocessable Content
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "The selected status is invalid.",
+        "errors": {
+          "status": [
+            "The selected status is invalid."
+          ]
+        }
+      }

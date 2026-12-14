@@ -1,0 +1,119 @@
+$kind: collection
+name: 'SIGAP UINSI API'
+description: |-
+  # SIGAP UINSI API
+
+  REST API untuk **Sistem Gerai Aduan (SIGAP)** UIN Sultan Aji Muhammad Idris
+  Samarinda. Pelapor membuat tiket aduan sarana **Gedung** atau **IT**, teknisi
+  mengklaim dan menyelesaikan tiket, admin memantau KPI, audit trail, dan
+  mengelola akun teknisi.
+
+  Laravel 12 + Laravel Sanctum (personal access token). Semua endpoint
+  mengembalikan JSON dengan envelope yang konsisten.
+
+  ## Base URL
+
+  | Environment | Base URL |
+  | --- | --- |
+  | Local (default) | `http://127.0.0.1:8000/api` |
+
+  Semua path di bawah relatif terhadap base URL tersebut. Tidak ada versioning
+  path (`/v1`) pada rilis ini.
+
+  ## Autentikasi
+
+  Login/registrasi mengembalikan `token` (Sanctum plain-text token). Kirim pada
+  setiap request terproteksi:
+
+  ```
+  Authorization: Bearer <token>
+  ```
+
+  - Token tidak kedaluwarsa otomatis; `POST /logout` menghapus token yang
+    sedang dipakai.
+  - Setiap login membuat token baru (multi-device).
+  - Collection ini menyimpan token hasil request **Login** ke collection
+    variable `{{token}}`; request lain mewarisi auth Bearer dari collection.
+
+  ## Peran (role)
+
+  | Role | Bisa apa |
+  | --- | --- |
+  | `PELAPOR` | Registrasi publik, membuat tiket, melihat & mengomentari tiketnya sendiri |
+  | `TEKNISI` | Melihat semua tiket, klaim (`IN_PROGRESS`) dan menyelesaikan (`RESOLVED`) tiket |
+  | `ADMIN` | Semua akses teknisi, menugaskan tiket ke teknisi, dashboard, audit trail, kelola akun teknisi |
+
+  Role disimpan di server dan **tidak bisa dipilih** saat registrasi publik
+  (selalu `PELAPOR`). Akun teknisi hanya dibuat admin.
+
+  ## Envelope respons
+
+  ```json
+  { "success": true,  "message": "...", "data": {} }
+  { "success": false, "message": "...", "errors": {} }
+  ```
+
+  ## Kode status
+
+  | Kode | Arti |
+  | --- | --- |
+  | `200` | OK |
+  | `201` | Resource dibuat |
+  | `401` | Token tidak ada / tidak valid |
+  | `403` | Role atau kepemilikan tiket tidak mengizinkan |
+  | `404` | Tiket atau endpoint tidak ditemukan |
+  | `409` | Konflik versi tiket (optimistic locking) — muat ulang lalu ulangi |
+  | `422` | Validasi gagal (detail di `errors`) |
+
+  ## Siklus hidup tiket
+
+  ```
+  OPEN ──► IN_PROGRESS ──► RESOLVED
+  ```
+
+  Transisi hanya maju satu langkah; `RESOLVED` bersifat final. Setiap perubahan
+  status menulis satu baris audit trail.
+
+  | Prioritas | SLA |
+  | --- | --- |
+  | `URGENT` | 4 jam |
+  | `HIGH` | 12 jam |
+  | `MEDIUM` | 24 jam |
+  | `LOW` | 48 jam |
+
+  `sla_deadline` dihitung otomatis saat tiket dibuat (`created_at + jam SLA`).
+  `is_sla_overdue` bernilai `true` bila deadline sudah lewat dan status bukan
+  `RESOLVED`.
+
+  ## Optimistic locking
+
+  Setiap tiket punya `version` (mulai `1`, bertambah 1 pada tiap perubahan
+  status). Kirim `version` terakhir yang Anda baca. Bila sudah berubah, server
+  membalas `409` beserta `data.current_version`; muat ulang detail tiket lalu
+  ulangi request dengan versi terbaru.
+
+  ## Catatan
+
+  - Daftar tiket **tidak** dipaginasi: endpoint mengembalikan seluruh tiket yang
+    terlihat oleh pemanggil.
+  - Format waktu ISO-8601 (`2026-12-14T08:30:00+08:00`).
+  - Bukti foto tiket disimpan di disk `public` dan diekspos lewat
+    `attachment_url`.
+variables:
+  - key: ticket_id
+    value: ''
+    description: 'ID tiket aktif. Terisi otomatis oleh request "List Tiket".'
+  - key: ticket_version
+    value: '1'
+    description: 'Versi tiket aktif untuk optimistic locking. Terisi otomatis oleh List/Detail Tiket.'
+  - key: technician_id
+    value: ''
+    description: 'ID teknisi tujuan penugasan (diisi manual atau dari List Teknisi).'
+  - key: role
+    value: ''
+    description: 'Role token aktif (PELAPOR/TEKNISI/ADMIN). Terisi otomatis oleh Login.'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'

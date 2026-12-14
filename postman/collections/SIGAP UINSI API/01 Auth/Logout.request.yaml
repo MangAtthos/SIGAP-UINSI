@@ -1,0 +1,29 @@
+$kind: http-request
+name: 'Logout'
+order: 4000
+method: POST
+url: '{{base_url}}/logout'
+description: |-
+  Menghapus **hanya** token yang dipakai pada request ini. Token lain milik user
+  yang sama (perangkat lain) tetap aktif.
+
+  ### Respons
+  - `200` — token dicabut. Script mengosongkan collection variable `{{token}}`
+    agar request berikutnya tidak memakai token mati.
+  - `401` — token tidak valid.
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status 200 OK', () => pm.response.to.have.status(200));
+
+      if (pm.response.code === 200) {
+        pm.collectionVariables.set('token', '');
+        if (pm.environment.name) {
+          pm.environment.set('token', '');
+        }
+      }
+    language: text/javascript
+examples: './.resources/Logout.resources/examples/'

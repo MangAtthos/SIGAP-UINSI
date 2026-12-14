@@ -1,0 +1,33 @@
+$kind: http-request
+name: 'Dashboard'
+order: 1000
+method: GET
+url: '{{base_url}}/admin/dashboard'
+description: |-
+  Ringkasan KPI seluruh tiket, 8 aktivitas audit terakhir, dan 5 tiket terbaru.
+
+  ### Isi `data`
+  | Field | Keterangan |
+  | --- | --- |
+  | `stats.total` | total tiket |
+  | `stats.open` | tiket `OPEN` |
+  | `stats.in_progress` | tiket `IN_PROGRESS` |
+  | `stats.resolved` | tiket `RESOLVED` |
+  | `stats.sla_overdue` | tiket belum `RESOLVED` yang lewat `sla_deadline` |
+  | `stats.by_category.GEDUNG` / `.IT` | jumlah tiket per kategori |
+  | `recent_logs` | 8 audit trail terbaru (dengan `actor` dan `ticket`) |
+  | `recent_tickets` | 5 tiket terbaru (dengan `reporter`, `technician`) |
+
+  ### Respons
+  - `200` — ringkasan dashboard.
+  - `401`, `403` (bukan admin).
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status 200 OK', () => pm.response.to.have.status(200));
+      pm.test('stats tersedia', () => pm.expect(pm.response.json().data.stats).to.be.an('object'));
+    language: text/javascript
+examples: './.resources/Dashboard.resources/examples/'

@@ -1,0 +1,25 @@
+$kind: http-example
+name: '403 - Tidak berhak mengomentari'
+order: 2000
+request:
+  url: '{{base_url}}/tickets/4/comments'
+  method: POST
+  body:
+    type: json
+    content: |-
+      {
+        "message": "Menambahkan info."
+      }
+response:
+  statusCode: 403
+  statusText: Forbidden
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "Anda tidak berhak mengomentari tiket ini."
+      }

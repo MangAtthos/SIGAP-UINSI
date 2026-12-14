@@ -1,0 +1,34 @@
+$kind: http-example
+name: '409 - Versi tiket usang'
+order: 2000
+request:
+  url: '{{base_url}}/tickets/4/status'
+  method: PATCH
+  body:
+    type: json
+    content: |-
+      {
+        "new_status": "RESOLVED",
+        "version": 1
+      }
+response:
+  statusCode: 409
+  statusText: Conflict
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "Tiket sudah diubah oleh pengguna lain. Muat ulang data tiket terbaru sebelum mencoba lagi.",
+        "errors": {
+          "version": [
+            "Versi tiket tidak lagi sesuai (stale version)."
+          ]
+        },
+        "data": {
+          "current_version": 2
+        }
+      }

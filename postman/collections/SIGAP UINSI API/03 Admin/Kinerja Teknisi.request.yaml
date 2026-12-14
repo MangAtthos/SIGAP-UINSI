@@ -1,0 +1,35 @@
+$kind: http-request
+name: 'Kinerja Teknisi'
+order: 4000
+method: GET
+url: '{{base_url}}/admin/technicians/performance'
+description: |-
+  Rekap kinerja per teknisi, termasuk ketepatan SLA dan daftar tiketnya.
+
+  ### Isi setiap item `data`
+  | Field | Keterangan |
+  | --- | --- |
+  | `technician` | objek user teknisi |
+  | `total_handled` | total tiket yang ditangani |
+  | `in_progress` | tiket yang masih `IN_PROGRESS` |
+  | `resolved` | tiket `RESOLVED` |
+  | `sla_met` | tiket `RESOLVED` yang `updated_at` ≤ `sla_deadline` |
+  | `resolved_tickets` | array tiket yang sudah selesai |
+  | `all_tickets` | semua tiket yang ditangani (urut `updated_at` terbaru) |
+
+  `sla_met` dihitung dari waktu perubahan terakhir tiket, sehingga tiket yang
+  diselesaikan setelah deadline tidak dihitung.
+
+  ### Respons
+  - `200` — array rekap kinerja.
+  - `401`, `403` (bukan admin).
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status 200 OK', () => pm.response.to.have.status(200));
+      pm.test('data berupa array', () => pm.expect(pm.response.json().data).to.be.an('array'));
+    language: text/javascript
+examples: './.resources/Kinerja Teknisi.resources/examples/'
